@@ -1,27 +1,49 @@
 # Drivo — Gestão de Veículos
 
-Aplicação web full-stack para gerenciamento de veículos, desenvolvida com Next.js e NestJS. O projeto utiliza autenticação JWT, persistência relacional com PostgreSQL e Docker Compose para simplificar a configuração e a execução do ambiente.
+Aplicação web full-stack para gerenciamento de veículos, desenvolvida com Next.js e NestJS. O projeto utiliza autenticação JWT com refresh tokens, extração inteligente de dados CRLV via Google Gemini AI, persistência relacional com PostgreSQL e Docker Compose para simplificar a configuração e a execução do ambiente.
 
 ## 1. Tecnologias utilizadas
 
 | Camada | Tecnologia | Finalidade |
 |---|---|---|
-| Frontend | Next.js, React e TypeScript | Interface e navegação da aplicação |
-| Backend | NestJS e TypeScript | API REST e regras de negócio |
-| ORM | Prisma | Acesso ao banco e versionamento do schema |
+| Frontend | Next.js 16, React 19, TypeScript e Tailwind CSS 4 | Interface, navegação e estilização |
+| Backend | NestJS 12 e TypeScript | API REST e regras de negócio |
+| ORM | Prisma 6 | Acesso ao banco e versionamento do schema |
 | Banco de dados | PostgreSQL 17 | Persistência dos dados |
-| Autenticação | JWT | Autenticação e proteção de rotas |
-| Infraestrutura | Docker e Docker Compose | Containerização e execução integrada |
-| Testes | Jest | Testes automatizados |
+| Autenticação | JWT com refresh tokens (cookie HttpOnly) | Autenticação e proteção de rotas |
+| IA | Google Gemini AI | Extração de dados de documentos CRLV |
+| Rate Limiting | @nestjs/throttler | Proteção contra abuso de endpoints |
+| Observabilidade | Observe | Métricas e logs em produção |
+| Infraestrutura | Docker e Docker Compose (Node 22 Alpine) | Containerização e execução integrada |
+| Linter | oxlint | Análise estática de código |
+| Testes | Jest | Testes unitários e E2E |
 
 ## 2. Funcionalidades
 
-- Cadastro de usuários e autenticação.
-- Login com emissão de token JWT.
-- Consulta dos dados do usuário autenticado.
-- Cadastro, listagem, consulta, edição e exclusão de veículos.
-- Interface para gerenciamento de perfil e veículos.
-- Módulo relacionado ao processamento de documentos CRLV.
+### Autenticação e segurança
+
+- Cadastro de usuários com validação de dados.
+- Login com emissão de access token JWT.
+- Refresh tokens armazenados em cookies HttpOnly com rotação automática.
+- Logout com limpeza do cookie de refresh token.
+- Consulta dos dados do usuário autenticado (`/auth/me`).
+- Alteração de senha com validação da senha atual.
+- Rate limiting nos endpoints sensíveis (login, registro, mudança de senha).
+
+### Veículos
+
+- Cadastro de veículos com campos como marca, modelo, ano, placa, RENAVAM, chassi, cor, combustível, tipo e apelido.
+- Listagem de todos os veículos do usuário autenticado.
+- Consulta detalhada de um veículo específico.
+- Edição de dados do veículo.
+- Exclusão de veículo.
+- Isolamento de dados: cada usuário só acessa seus próprios veículos.
+
+### Extração de dados CRLV
+
+- Upload de imagem ou PDF do CRLV (até 10 MB).
+- Extração automática dos dados do veículo usando Google Gemini AI.
+- Validação de tipo e tamanho do arquivo enviado.
 
 ## 3. Arquitetura e organização
 
@@ -29,27 +51,54 @@ O projeto está organizado em dois componentes principais: frontend e backend, e
 
 ### Frontend
 
-Desenvolvido com Next.js, React e TypeScript, é responsável pela interface, navegação entre páginas e interação com a API.
+Desenvolvido com Next.js 16, React 19, TypeScript e Tailwind CSS 4, é responsável pela interface, navegação entre páginas e interação com a API.
 
-A utilização de componentes e CSS Modules favorece a reutilização da interface e mantém os estilos organizados por componente ou página.
+O frontend utiliza a App Router do Next.js com as seguintes páginas:
 
-### Backend
+- **`/login`** — autenticação do usuário.
+- **`/cadastro`** — registro de nova conta.
+- **`/veiculos`** — listagem dos veículos do usuário.
+- **`/veiculos/novo`** — cadastro de novo veículo (com suporte a extração via CRLV).
+- **`/veiculos/[id]`** — visualização e edição de um veículo.
+- **`/perfil`** — gerenciamento do perfil do usuário.
 
-Construído com NestJS, o backend disponibiliza uma API REST e separa as responsabilidades em módulos, controllers, services e DTOs.
+A comunicação com a API é feita através de um cliente centralizado (`lib/api.ts`) que gerencia tokens de acesso, refresh automático de sessão e tratamento de erros. O Tailwind CSS 4 com Turbopack fornece estilização utilitária e rápida.
 
-- **Modules:** agrupam funcionalidades relacionadas.
-- **Controllers:** recebem requisições HTTP e definem os endpoints.
-- **Services:** concentram as regras de negócio e operações sobre os dados.
-- **DTOs:** definem a estrutura dos dados recebidos pela API.
-- **Guards e estratégia de autenticação:** protegem rotas que exigem identificação do usuário.
+### Backend — Clean Architecture
 
-Essa separação reduz o acoplamento entre as camadas e facilita a manutenção e a evolução do sistema.
+Construído com NestJS 12, o backend segue os princípios de Clean Architecture, organizando cada módulo em camadas distintas:
+
+- **Domain:** entidades, value objects, regras de negócio e erros de domínio.
+- **Application:** use cases e ports (interfaces) que orquestram os fluxos da aplicação.
+- **Infrastructure:** implementações concretas dos ports (repositórios Prisma, hasher bcrypt, emissor de tokens JWT, extrator Gemini AI).
+- **Presentation:** controllers, DTOs com validação (class-validator) e guards de autenticação.
+
+Os módulos implementados são:
+
+- **Auth:** registro, login, refresh de tokens, logout, consulta de perfil e alteração de senha.
+- **Vehicle:** CRUD completo de veículos com isolamento por usuário.
+- **CRLV:** upload e extração de dados do CRLV usando Google Gemini AI.
+- **Prisma:** serviço e módulo de conexão com o banco de dados.
+- **Shared:** utilitários como filtros de exceção de domínio e mapeamento de status HTTP.
+
+O backend também inclui:
+
+- **Rate limiting** via `@nestjs/throttler` nos endpoints sensíveis.
+- **Validação de dados** com `class-validator` e `ValidationPipe`.
+- **Refresh tokens** armazenados em cookies HttpOnly com rotação automática.
+- **Observabilidade** com Observe para métricas e logs em produção.
 
 ### Banco de dados
 
-O PostgreSQL armazena os dados persistentes da aplicação, enquanto o Prisma fornece uma camada tipada de acesso ao banco e gerencia as migrations.
+O PostgreSQL 17 armazena os dados persistentes da aplicação, enquanto o Prisma 6 fornece uma camada tipada de acesso ao banco e gerencia as migrations.
 
-O versionamento do schema permite registrar alterações estruturais e reproduzir a evolução do banco nos ambientes de desenvolvimento.
+O schema contém três modelos:
+
+- **User:** identificação, nome, email, hash de senha e versão de senha.
+- **RefreshToken:** hash do token de refresh vinculado ao usuário com data de expiração.
+- **Vehicle:** dados do veículo (marca, modelo, ano, placa, RENAVAM, chassi, cor, combustível, tipo, apelido) vinculado ao proprietário.
+
+Constraints de unicidade garantem que um usuário não cadastre dois veículos com a mesma placa, RENAVAM ou chassi.
 
 ## 4. Decisões técnicas
 
@@ -57,31 +106,44 @@ O versionamento do schema permite registrar alterações estruturais e reproduzi
 
 A aplicação utiliza duas camadas independentes, se comunicando por meio de uma API REST. Essa abordagem permite evoluir a interface e as regras de negócio separadamente, além de facilitar a substituição ou expansão de clientes no futuro.
 
-### NestJS e arquitetura modular
+### Clean Architecture no backend
 
-O NestJS foi escolhido para organizar o backend em módulos e manter responsabilidades bem definidas. A separação entre controllers, services e DTOs favorece a testabilidade e evita concentrar o processamento das requisições em uma única camada.
+O backend adota Clean Architecture com separação em camadas (Domain, Application, Infrastructure, Presentation). Essa organização isola as regras de negócio das detalhes de implementação, facilitando testes unitários com repositórios in-memory e permitindo trocar tecnologias de infraestrutura sem afetar a lógica central.
 
-### TypeScript
+### TypeScript em toda a stack
 
-O TypeScript é utilizado no frontend e no backend para adicionar tipagem estática, melhorar a legibilidade e detectar parte dos erros durante o desenvolvimento.
+O TypeScript é utilizado no frontend e no backend para adicionar tipagem estática, melhorar a legibilidade e detectar erros durante o desenvolvimento. No backend, value objects e domain errors reforçam a integridade dos dados.
 
 ### Prisma e PostgreSQL
 
-A combinação oferece persistência relacional, consultas tipadas e migrations versionadas. O PostgreSQL é adequado para representar as relações entre usuários e veículos, enquanto o Prisma simplifica o acesso aos dados.
+A combinação oferece persistência relacional, consultas tipadas e migrations versionadas. O PostgreSQL é adequado para representar as relações entre usuários e veículos, enquanto o Prisma simplifica o acesso aos dados. Constraints de unicidade no banco garantem a integridade dos dados (placa, RENAVAM e chassi únicos por usuário).
 
-### Autenticação e isolamento de dados
+### Autenticação com JWT e refresh tokens
 
-O JWT permite identificar o usuário nas requisições protegidas. Além da autenticação, as operações sobre veículos devem considerar o identificador do usuário autenticado, impedindo que um usuário consulte ou altere registros pertencentes a outra conta.
+A autenticação utiliza dois tokens: um access token JWT de curta duração (enviado no header Authorization) e um refresh token de longa duração (armazenado em cookie HttpOnly). Essa estratégia reduz o risco de roubo de sessão, pois o refresh token não é acessível via JavaScript. O logout limpa o cookie do servidor.
 
-### Docker Compose
+### Rate limiting
 
-A containerização padroniza a execução dos serviços e reduz diferenças entre ambientes. Com as variáveis de ambiente configuradas, frontend, backend e banco de dados podem ser iniciados por um único comando.
+Os endpoints sensíveis (login, registro, mudança de senha) possuem rate limiting configurado via `@nestjs/throttler` para proteger contra tentativas de brute force e abuso da API.
+
+### Extração de dados CRLV com Gemini AI
+
+O módulo CRLV utiliza a API do Google Gemini para extrair automaticamente os dados do veículo a partir de uma imagem ou PDF do documento. Isso simplifica o cadastro, pois o usuário pode enviar o CRLV e os campos são preenchidos automaticamente.
+
+### Tailwind CSS no frontend
+
+O frontend utiliza Tailwind CSS 4 com Turbopack para estilização utilitária, permitindo desenvolvimento rápido de interfaces responsivas sem a necessidade de arquivos CSS separados.
+
+### Docker Compose com multi-stage builds
+
+A containerização padroniza a execução dos serviços e reduz diferenças entre ambientes. Os Dockerfiles usam multi-stage builds com Node 22 Alpine para imagens otimizadas. O backend executa as migrations do Prisma automaticamente ao iniciar o container.
 
 ## 5. Pré-requisitos
 
 - Git.
 - Docker Desktop no Windows ou Docker Engine e Docker Compose no Linux.
-- Arquivo `.env` configurado conforme o `.env.example`.
+- Chave de API do Google Gemini (obter em [aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
+- Arquivo `.env` configurado conforme o `backend/.env.example`.
 
 ## 6. Instalação e execução
 
@@ -92,21 +154,29 @@ git clone https://github.com/joaogt01/Drivo.git
 cd Drivo
 ```
 
-Crie o arquivo de ambiente.
+Crie o arquivo de ambiente a partir do exemplo.
 
 **Windows — PowerShell:**
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
 ```
 
 **Linux — Bash:**
 
 ```bash
-cp .env.example .env
+cp backend/.env.example backend/.env
 ```
 
-Configure as variáveis necessárias no `.env`. Não utilize credenciais reais em arquivos versionados.
+Edite `backend/.env` e preencha as variáveis obrigatórias:
+
+| Variável | Descrição |
+|---|---|
+| `DATABASE_URL` | URL de conexão com o PostgreSQL (configurada automaticamente pelo Docker Compose) |
+| `JWT_SECRET` | Segredo para assinatura dos tokens JWT (mínimo 32 caracteres) |
+| `GEMINI_API_KEY` | Chave de API do Google Gemini para extração de CRLV |
+
+As demais variáveis possuem valores padrão e podem ser ajustadas conforme necessário. Não utilize credenciais reais em arquivos versionados.
 
 Inicie a aplicação na raiz do projeto:
 
@@ -186,42 +256,60 @@ npm run build
 
 Devido ao tempo disponível para o desenvolvimento, algumas funcionalidades complementares e melhorias de acabamento não foram concluídas.
 
-- Documentação da API: a documentação interativa com OpenAPI/Swagger não foi concluída. Sua implementação facilitaria a consulta dos endpoints, parâmetros, DTOs, códigos de resposta e requisitos de autenticação.
+- **Documentação da API:** a documentação interativa com OpenAPI/Swagger não foi implementada. Sua adição facilitaria a consulta dos endpoints, parâmetros, DTOs, códigos de resposta e requisitos de autenticação.
 
-- Imagens personalizadas dos veículos: a configuração e o gerenciamento de imagens personalizadas para cada veículo não foram concluídos. A funcionalidade poderia incluir upload, pré-visualização, substituição e remoção de imagens, além de validação de formato e tamanho dos arquivos.
+- **Imagens personalizadas dos veículos:** a configuração e o gerenciamento de imagens personalizadas para cada veículo não foram implementados. A funcionalidade incluiria upload, pré-visualização, substituição e remoção de imagens, além de validação de formato e tamanho dos arquivos.
 
-- Processamento de documentos CRLV: o módulo relacionado aos documentos CRLV necessita de validação dos fluxos suportados e de testes adicionais para garantir o comportamento esperado diante de diferentes arquivos e dados inválidos.
-
-- Cobertura de testes: apesar da existência de testes automatizados, ainda há espaço para ampliar os cenários de integração e E2E, principalmente nos fluxos completos de autenticação, gerenciamento de veículos e processamento de documentos.
+- **Cobertura de testes:** apesar da existência de testes unitários e E2E, ainda há espaço para ampliar os cenários de integração, especialmente nos fluxos completos de autenticação com refresh tokens e extração de CRLV.
 
 ### Melhorias planejadas
 
-Com mais tempo de desenvolvimento, as seguintes melhorias seriam priorizadas:
+- **Implementar OpenAPI/Swagger:** disponibilizar documentação interativa da API, com descrição dos endpoints, exemplos de requisição e resposta, validações e autenticação JWT.
 
-- Implementar OpenAPI/Swagger: disponibilizar documentação interativa da API, com descrição dos endpoints, exemplos de requisição e resposta, validações e autenticação JWT.
+- **Adicionar imagens personalizadas:** permitir que cada veículo tenha uma imagem própria, com upload, visualização, substituição e exclusão, incluindo validação de arquivos e armazenamento apropriado.
 
-- Adicionar imagens personalizadas: permitir que cada veículo tenha uma imagem própria, com upload, visualização, substituição e exclusão, incluindo validação de arquivos e armazenamento apropriado.
+- **Expandir os testes automatizados:** cobrir mais cenários de integração, autorização, validação de dados e falhas inesperadas.
 
-- Aprimorar o módulo CRLV: concluir e validar os fluxos de processamento documental, incluindo tratamento de erros e arquivos inválidos.
+- **Automatizar a qualidade do código:** configurar CI/CD para executar testes, validações e builds a cada alteração.
 
-- Expandir os testes automatizados: cobrir mais cenários de integração, autorização, validação de dados e falhas inesperadas.
-
-- Automatizar a qualidade do código: configurar CI/CD para executar testes, validações e builds a cada alteração.
-
-- Fortalecer a operação em produção: implementar logs estruturados, monitoramento, backups e configurações de segurança específicas para o ambiente de implantação.
+- **Fortalecer a operação em produção:** aprimorar logs estruturados, monitoramento, backups e configurações de segurança específicas para o ambiente de implantação.
 
 ## 9. Estrutura do repositório
 
 ```text
 Drivo/
 ├── backend/
+│   ├── src/
+│   │   ├── modules/
+│   │   │   ├── auth/          # Autenticação: login, register, refresh, logout, change password
+│   │   │   ├── vehicle/       # CRUD de veículos com isolamento por usuário
+│   │   │   └── crlv/          # Extração de dados CRLV via Gemini AI
+│   │   ├── prisma/            # Serviço e módulo do Prisma
+│   │   ├── shared/            # Utilitários: filtros, mapeamento de status, validação
+│   │   ├── app.module.ts
+│   │   └── main.ts
+│   ├── prisma/
+│   │   └── schema.prisma      # Schema do banco: User, RefreshToken, Vehicle
+│   ├── test/                  # Testes E2E
+│   ├── Dockerfile
+│   ├── .env.example
+│   └── package.json
 ├── frontend/
-├── docker-compose.yml
-├── .env.example
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── login/         # Página de login
+│   │   │   ├── cadastro/      # Página de registro
+│   │   │   ├── veiculos/      # Listagem, criação e edição de veículos
+│   │   │   ├── perfil/        # Página de perfil
+│   │   │   └── components/    # Componentes reutilizáveis
+│   │   └── lib/
+│   │       ├── api.ts         # Cliente API com gestão de tokens
+│   │       └── vehicles.ts    # Utilitários de veículos
+│   ├── Dockerfile
+│   └── package.json
+├── docker-compose.yml         # Serviços: PostgreSQL, backend, frontend
 └── README.md
 ```
-
-A estrutura interna de cada aplicação contém os arquivos de implementação, configuração e testes correspondentes.
 
 ## Autor
 
