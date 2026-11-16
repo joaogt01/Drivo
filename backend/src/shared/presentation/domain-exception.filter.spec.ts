@@ -28,14 +28,14 @@ describe('DomainExceptionFilter', () => {
     delete DOMAIN_ERROR_STATUS['TEST_ERROR'];
   });
 
-  it('responde 400 quando o código não está mapeado', () => {
+  it('responde 500 genérico quando o código não está mapeado', () => {
     filter.catch(new TestError(), host);
 
-    expect(response.status).toHaveBeenCalledWith(400);
+    expect(response.status).toHaveBeenCalledWith(500);
     expect(json).toHaveBeenCalledWith({
-      statusCode: 400,
-      error: 'TEST_ERROR',
-      message: 'falha de teste',
+      statusCode: 500,
+      error: 'INTERNAL_ERROR',
+      message: 'Ocorreu um erro interno.',
     });
   });
 

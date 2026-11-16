@@ -1,5 +1,4 @@
 import { jest } from '@jest/globals';
-import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { VehicleConflictError } from '../domain/vehicle.errors';
 import { PrismaVehicleRepository } from './prisma-vehicle.repository';
@@ -19,11 +18,7 @@ describe('PrismaVehicleRepository', () => {
 
   let repository: PrismaVehicleRepository;
 
-  const uniqueViolation = () =>
-    new Prisma.PrismaClientKnownRequestError('unique', {
-      code: 'P2002',
-      clientVersion: 'test',
-    });
+  const uniqueViolation = () => ({ code: 'P2002', message: 'unique constraint violated' });
 
   beforeEach(() => {
     jest.clearAllMocks();

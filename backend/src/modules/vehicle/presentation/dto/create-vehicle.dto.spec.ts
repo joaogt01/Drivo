@@ -26,8 +26,16 @@ describe('CreateVehicleDto', () => {
   });
 
   it('aceita os campos opcionais ausentes', async () => {
-    const { modelYear, plate, renavam, chassis, color, fuel, vehicleType, nickname, ...basicos } =
+    const {modelYear, plate, renavam, chassis, color, fuel, vehicleType, nickname, ...basicos} =
       dadosValidos;
+    void modelYear;
+    void plate;
+    void renavam;
+    void chassis;
+    void color;
+    void fuel;
+    void vehicleType;
+    void nickname;
 
     expect(await validar(basicos)).toHaveLength(0);
   });

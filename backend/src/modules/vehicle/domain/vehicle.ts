@@ -1,25 +1,39 @@
+import { Plate } from './plate.value-object';
+import { Renavam } from './renavam.value-object';
+import { Chassis } from './chassis.value-object';
+
 export interface Vehicle {
-  id: string;
-  userId: string;
-  brand: string;
-  model: string;
-  year: number;
-  modelYear: number | null;
-  plate: string | null;
-  renavam: string | null;
-  chassis: string | null;
-  color: string | null;
-  fuel: string | null;
-  vehicleType: string | null;
-  nickname: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+  readonly id: string;
+  readonly userId: string;
+  readonly brand: string;
+  readonly model: string;
+  readonly year: number;
+  readonly modelYear: number | null;
+  readonly plate: Plate | null;
+  readonly renavam: Renavam | null;
+  readonly chassis: Chassis | null;
+  readonly color: string | null;
+  readonly fuel: string | null;
+  readonly vehicleType: string | null;
+  readonly nickname: string | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
 }
 
 /** Dados que o usuário pode informar. Todos opcionais (serve para criar e atualizar). */
-export type VehicleDraft = Partial<
-  Omit<Vehicle, 'id' | 'userId' | 'createdAt' | 'updatedAt'>
->;
+export interface VehicleDraft {
+  brand?: string;
+  model?: string;
+  year?: number;
+  modelYear?: number | null;
+  plate?: string | null;
+  renavam?: string | null;
+  chassis?: string | null;
+  color?: string | null;
+  fuel?: string | null;
+  vehicleType?: string | null;
+  nickname?: string | null;
+}
 
 const TRIMMED = [
   'brand',
@@ -37,6 +51,9 @@ const UPPERCASED = ['plate', 'chassis'] as const;
  * Regra de normalização que antes vivia em VehiclesService.normalizeVehicleData:
  * trim em textos e caixa alta em placa e chassi. Campos ausentes (undefined)
  * são descartados, para o update não sobrescrever o que não foi enviado.
+ *
+ * A validação de formato (value objects) ocorre no repositório ao mapear
+ * para o domínio, não aqui. Esta função só normaliza strings brutas.
  */
 export function normalizeVehicleDraft<T extends VehicleDraft>(input: T): T {
   const out: Record<string, unknown> = {};

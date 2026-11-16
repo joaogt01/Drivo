@@ -11,12 +11,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Request } from 'express';
-import { JwtAuthGuard } from '../../../auth/jwt-auth.guard';
+import { JwtAuthGuard } from '../../auth/presentation/jwt-auth.guard';
 import { CreateVehicleUseCase } from '../application/create-vehicle.use-case';
 import { DeleteVehicleUseCase } from '../application/delete-vehicle.use-case';
 import { GetVehicleUseCase } from '../application/get-vehicle.use-case';
 import { ListVehiclesUseCase } from '../application/list-vehicles.use-case';
 import { UpdateVehicleUseCase } from '../application/update-vehicle.use-case';
+import { Vehicle } from '../domain/vehicle';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto';
 
@@ -36,30 +37,34 @@ export class VehiclesController {
   ) {}
 
   @Post()
-  create(@Req() request: AuthenticatedRequest, @Body() dto: CreateVehicleDto) {
-    return this.createVehicle.execute(request.user.id, dto);
+  async create(@Req() request: AuthenticatedRequest, @Body() dto: CreateVehicleDto) {
+    const vehicle = await this.createVehicle.execute(request.user.id, dto);
+    return mapVehicleToResponse(vehicle);
   }
 
   @Get()
-  findAll(@Req() request: AuthenticatedRequest) {
-    return this.listVehicles.execute(request.user.id);
+  async findAll(@Req() request: AuthenticatedRequest) {
+    const vehicles = await this.listVehicles.execute(request.user.id);
+    return vehicles.map(mapVehicleToResponse);
   }
 
   @Get(':id')
-  findOne(
+  async findOne(
     @Req() request: AuthenticatedRequest,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.getVehicle.execute(request.user.id, id);
+    const vehicle = await this.getVehicle.execute(request.user.id, id);
+    return mapVehicleToResponse(vehicle);
   }
 
   @Patch(':id')
-  update(
+  async update(
     @Req() request: AuthenticatedRequest,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateVehicleDto,
   ) {
-    return this.updateVehicle.execute(request.user.id, id, dto);
+    const vehicle = await this.updateVehicle.execute(request.user.id, id, dto);
+    return mapVehicleToResponse(vehicle);
   }
 
   @Delete(':id')
@@ -72,4 +77,27 @@ export class VehiclesController {
     // mantém o contrato atual da API
     return { message: 'Veículo excluído com sucesso.' };
   }
+}
+
+/**
+ * Serializa Vehicle para resposta HTTP, convertendo value objects
+ * para strings brutas e omitindo campos internos (userId).
+ */
+function mapVehicleToResponse(v: Vehicle) {
+  return {
+    id: v.id,
+    brand: v.brand,
+    model: v.model,
+    year: v.year,
+    modelYear: v.modelYear,
+    plate: v.plate?.value ?? null,
+    renavam: v.renavam?.value ?? null,
+    chassis: v.chassis?.value ?? null,
+    color: v.color,
+    fuel: v.fuel,
+    vehicleType: v.vehicleType,
+    nickname: v.nickname,
+    createdAt: v.createdAt,
+    updatedAt: v.updatedAt,
+  };
 }

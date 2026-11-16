@@ -8,13 +8,27 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  name         String
-  email        String    @unique
-  passwordHash String
-  vehicles     Vehicle[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id              String    @id @default(uuid()) @db.Uuid
+  name            String
+  email           String    @unique
+  passwordHash    String
+  passwordVersion Int       @default(0)
+  vehicles        Vehicle[]
+  refreshTokens   RefreshToken[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Vehicle {
@@ -23,9 +37,9 @@ model Vehicle {
   model       String
   year        Int
   modelYear   Int?
-  plate       String? @unique
-  renavam     String? @unique
-  chassis     String? @unique
+  plate       String?
+  renavam     String?
+  chassis     String?
   color       String?
   fuel        String?
   vehicleType String?
@@ -38,4 +52,7 @@ model Vehicle {
   updatedAt DateTime @updatedAt
 
   @@index([userId])
+  @@unique([userId, plate])
+  @@unique([userId, renavam])
+  @@unique([userId, chassis])
 }

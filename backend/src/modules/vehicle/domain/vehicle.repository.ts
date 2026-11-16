@@ -1,7 +1,10 @@
 import { Vehicle, VehicleDraft } from './vehicle';
 
-export type NewVehicle = VehicleDraft &
-  Required<Pick<VehicleDraft, 'brand' | 'model' | 'year'>>;
+export interface NewVehicle extends VehicleDraft {
+  brand: string;
+  model: string;
+  year: number;
+}
 
 /**
  * Porta de persistência. Classe abstrata para servir

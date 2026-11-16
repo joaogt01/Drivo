@@ -10,7 +10,7 @@ describe('CreateVehicleUseCase', () => {
       model: ' Corolla ',
       year: 2022,
       plate: ' abc1d23 ',
-      chassis: ' abcdefghijklmnopq ',
+      chassis: ' 1HGBH41JXMN109186 ',
     });
 
     expect(vehicle).toEqual(
@@ -18,11 +18,11 @@ describe('CreateVehicleUseCase', () => {
         brand: 'Toyota',
         model: 'Corolla',
         year: 2022,
-        plate: 'ABC1D23',
-        chassis: 'ABCDEFGHIJKLMNOPQ',
         userId: 'user-1',
       }),
     );
+    expect(vehicle.plate?.value).toBe('ABC1D23');
+    expect(vehicle.chassis?.value).toBe('1HGBH41JXMN109186');
     expect(repo.items).toHaveLength(1);
   });
 });
