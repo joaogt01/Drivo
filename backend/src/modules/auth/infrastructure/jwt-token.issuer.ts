@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { randomBytes } from 'crypto';
@@ -13,6 +13,7 @@ export class JwtTokenIssuer implements TokenIssuer {
 
   constructor(
     private readonly jwtService: JwtService,
+    @Inject('RefreshTokenRepository')
     private readonly refreshTokenRepository: RefreshTokenRepository,
     configService: ConfigService,
   ) {
