@@ -3,6 +3,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsUrl,
   Max,
   MaxLength,
   Min,
@@ -67,4 +68,19 @@ export class CreateVehicleDto {
   @IsString()
   @MaxLength(50)
   nickname?: string;
+
+  @IsOptional()
+  @IsUrl({ require_protocol: true })
+  @MaxLength(2048)
+  imageUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  imageAuthorName?: string;
+
+  @IsOptional()
+  @IsUrl({ require_protocol: true })
+  @MaxLength(2048)
+  imageAuthorProfileUrl?: string;
 }

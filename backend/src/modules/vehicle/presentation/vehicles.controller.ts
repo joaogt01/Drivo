@@ -97,6 +97,9 @@ function mapVehicleToResponse(v: Vehicle) {
     fuel: v.fuel,
     vehicleType: v.vehicleType,
     nickname: v.nickname,
+    imageUrl: v.imageUrl,
+    imageAuthorName: v.imageAuthorName,
+    imageAuthorProfileUrl: v.imageAuthorProfileUrl,
     createdAt: v.createdAt,
     updatedAt: v.updatedAt,
   };

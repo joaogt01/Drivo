@@ -28,6 +28,9 @@ function mockVehicle(overrides = {}) {
     fuel: null,
     vehicleType: null,
     nickname: null,
+    imageUrl: null,
+    imageAuthorName: null,
+    imageAuthorProfileUrl: null,
     createdAt: now,
     updatedAt: now,
     ...overrides,
@@ -117,6 +120,23 @@ describe('VehiclesController', () => {
 
     const result = await controller.create(request as any, {} as any);
     expect(result.plate).toBe('ABC1D23');
+  });
+
+  it('expõe imagem e crédito sem incluir campos internos', async () => {
+    createVehicle.execute.mockResolvedValue(mockVehicle({
+      imageUrl: 'https://images.unsplash.com/photo',
+      imageAuthorName: 'Ana Fotógrafa',
+      imageAuthorProfileUrl: 'https://unsplash.com/@ana',
+    }));
+
+    const result = await controller.create(request as any, {} as any);
+
+    expect(result).toEqual(expect.objectContaining({
+      imageUrl: 'https://images.unsplash.com/photo',
+      imageAuthorName: 'Ana Fotógrafa',
+      imageAuthorProfileUrl: 'https://unsplash.com/@ana',
+    }));
+    expect('userId' in result).toBe(false);
   });
 
   it('remove o veículo e mantém a mensagem de resposta da API', async () => {

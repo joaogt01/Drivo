@@ -15,6 +15,9 @@ describe('CreateVehicleDto', () => {
     fuel: 'Flex',
     vehicleType: 'Automóvel',
     nickname: 'Meu carro',
+    imageUrl: 'https://images.unsplash.com/photo',
+    imageAuthorName: 'Ana Fotógrafa',
+    imageAuthorProfileUrl: 'https://unsplash.com/@ana',
   };
 
   async function validar(dados: object) {
@@ -26,7 +29,20 @@ describe('CreateVehicleDto', () => {
   });
 
   it('aceita os campos opcionais ausentes', async () => {
-    const {modelYear, plate, renavam, chassis, color, fuel, vehicleType, nickname, ...basicos} =
+    const {
+      modelYear,
+      plate,
+      renavam,
+      chassis,
+      color,
+      fuel,
+      vehicleType,
+      nickname,
+      imageUrl,
+      imageAuthorName,
+      imageAuthorProfileUrl,
+      ...basicos
+    } =
       dadosValidos;
     void modelYear;
     void plate;
@@ -36,6 +52,9 @@ describe('CreateVehicleDto', () => {
     void fuel;
     void vehicleType;
     void nickname;
+    void imageUrl;
+    void imageAuthorName;
+    void imageAuthorProfileUrl;
 
     expect(await validar(basicos)).toHaveLength(0);
   });

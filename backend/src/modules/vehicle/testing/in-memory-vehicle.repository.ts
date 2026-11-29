@@ -33,6 +33,9 @@ export class InMemoryVehicleRepository extends VehicleRepository {
       fuel: data.fuel ?? null,
       vehicleType: data.vehicleType ?? null,
       nickname: data.nickname ?? null,
+      imageUrl: data.imageUrl ?? null,
+      imageAuthorName: data.imageAuthorName ?? null,
+      imageAuthorProfileUrl: data.imageAuthorProfileUrl ?? null,
       brand: data.brand,
       model: data.model,
       year: data.year,
@@ -75,6 +78,13 @@ export class InMemoryVehicleRepository extends VehicleRepository {
       fuel: data.fuel !== undefined ? data.fuel : current.fuel,
       vehicleType: data.vehicleType !== undefined ? data.vehicleType : current.vehicleType,
       nickname: data.nickname !== undefined ? data.nickname : current.nickname,
+      imageUrl: data.imageUrl !== undefined ? data.imageUrl : current.imageUrl,
+      imageAuthorName: data.imageAuthorName !== undefined
+        ? data.imageAuthorName
+        : current.imageAuthorName,
+      imageAuthorProfileUrl: data.imageAuthorProfileUrl !== undefined
+        ? data.imageAuthorProfileUrl
+        : current.imageAuthorProfileUrl,
       updatedAt: new Date(),
     };
     this.items[index] = updated;

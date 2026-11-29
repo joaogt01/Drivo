@@ -36,4 +36,18 @@ describe('normalizeVehicleDraft', () => {
     expect(normalizeVehicleDraft(input)).toEqual({ brand: 'Fiat', year: 2020 });
     expect(input.brand).toBe(' Fiat ');
   });
+
+  it('aplica trim ao nome do fotógrafo, mas preserva as URLs', () => {
+    expect(
+      normalizeVehicleDraft({
+        imageUrl: ' https://images.example.com/photo.jpg ',
+        imageAuthorName: ' Ana Fotógrafa ',
+        imageAuthorProfileUrl: ' https://unsplash.com/@ana ',
+      }),
+    ).toEqual({
+      imageUrl: ' https://images.example.com/photo.jpg ',
+      imageAuthorName: 'Ana Fotógrafa',
+      imageAuthorProfileUrl: ' https://unsplash.com/@ana ',
+    });
+  });
 });

@@ -37,6 +37,54 @@ describe('PrismaVehicleRepository', () => {
     });
   });
 
+  it('persiste e mapeia os campos de imagem no create e no update', async () => {
+    const imageFields = {
+      imageUrl: 'https://images.unsplash.com/photo',
+      imageAuthorName: 'Ana Fotógrafa',
+      imageAuthorProfileUrl: 'https://unsplash.com/@ana',
+    };
+    const rawVehicle = {
+      id: 'vehicle-1',
+      userId: 'user-1',
+      brand: 'Toyota',
+      model: 'Corolla',
+      year: 2022,
+      modelYear: null,
+      plate: null,
+      renavam: null,
+      chassis: null,
+      color: null,
+      fuel: null,
+      vehicleType: null,
+      nickname: null,
+      ...imageFields,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    prisma.vehicle.create.mockResolvedValue(rawVehicle);
+
+    const created = await repository.create('user-1', {
+      brand: 'Toyota',
+      model: 'Corolla',
+      year: 2022,
+      ...imageFields,
+    });
+
+    expect(prisma.vehicle.create).toHaveBeenCalledWith({
+      data: expect.objectContaining(imageFields),
+    });
+    expect(created).toEqual(expect.objectContaining(imageFields));
+
+    prisma.vehicle.update.mockResolvedValue(rawVehicle);
+    const updated = await repository.update('vehicle-1', imageFields);
+
+    expect(prisma.vehicle.update).toHaveBeenCalledWith({
+      where: { id: 'vehicle-1' },
+      data: expect.objectContaining(imageFields),
+    });
+    expect(updated).toEqual(expect.objectContaining(imageFields));
+  });
+
   it('lista só os veículos do dono, do mais recente ao mais antigo', async () => {
     prisma.vehicle.findMany.mockResolvedValue([]);
 

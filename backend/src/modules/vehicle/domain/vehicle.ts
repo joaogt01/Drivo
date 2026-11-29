@@ -16,6 +16,9 @@ export interface Vehicle {
   readonly fuel: string | null;
   readonly vehicleType: string | null;
   readonly nickname: string | null;
+  readonly imageUrl: string | null;
+  readonly imageAuthorName: string | null;
+  readonly imageAuthorProfileUrl: string | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
@@ -33,6 +36,9 @@ export interface VehicleDraft {
   fuel?: string | null;
   vehicleType?: string | null;
   nickname?: string | null;
+  imageUrl?: string | null;
+  imageAuthorName?: string | null;
+  imageAuthorProfileUrl?: string | null;
 }
 
 const TRIMMED = [
@@ -43,6 +49,7 @@ const TRIMMED = [
   'fuel',
   'vehicleType',
   'nickname',
+  'imageAuthorName',
 ] as const;
 
 const UPPERCASED = ['plate', 'chassis'] as const;

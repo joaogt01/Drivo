@@ -29,6 +29,9 @@ export class PrismaVehicleRepository extends VehicleRepository {
           fuel: data.fuel,
           vehicleType: data.vehicleType,
           nickname: data.nickname,
+          imageUrl: data.imageUrl,
+          imageAuthorName: data.imageAuthorName,
+          imageAuthorProfileUrl: data.imageAuthorProfileUrl,
         },
       }),
     ).then((raw) => this.mapToDomain(raw));
@@ -62,6 +65,9 @@ export class PrismaVehicleRepository extends VehicleRepository {
           fuel: data.fuel,
           vehicleType: data.vehicleType,
           nickname: data.nickname,
+          imageUrl: data.imageUrl,
+          imageAuthorName: data.imageAuthorName,
+          imageAuthorProfileUrl: data.imageAuthorProfileUrl,
         },
       }),
     ).then((raw) => this.mapToDomain(raw));
@@ -98,6 +104,9 @@ export class PrismaVehicleRepository extends VehicleRepository {
     fuel: string | null;
     vehicleType: string | null;
     nickname: string | null;
+    imageUrl: string | null;
+    imageAuthorName: string | null;
+    imageAuthorProfileUrl: string | null;
     createdAt: Date;
     updatedAt: Date;
   }): Vehicle {
@@ -115,6 +124,9 @@ export class PrismaVehicleRepository extends VehicleRepository {
       fuel: raw.fuel,
       vehicleType: raw.vehicleType,
       nickname: raw.nickname,
+      imageUrl: raw.imageUrl,
+      imageAuthorName: raw.imageAuthorName,
+      imageAuthorProfileUrl: raw.imageAuthorProfileUrl,
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
     };
