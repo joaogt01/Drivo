@@ -23,6 +23,9 @@ export type Vehicle = {
   fuel?: string | null;
   vehicleType?: string | null;
   nickname?: string | null;
+  imageUrl?: string | null;
+  imageAuthorName?: string | null;
+  imageAuthorProfileUrl?: string | null;
   createdAt?: string;
   updatedAt?: string;
 };

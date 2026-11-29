@@ -14,6 +14,10 @@ export default function VehicleCard({
   image,
   onRemove,
 }: VehicleCardProps) {
+  const authorProfileUrl = vehicle.imageAuthorProfileUrl
+    ? withUnsplashTracking(vehicle.imageAuthorProfileUrl)
+    : null;
+
   return (
     <article className={styles.vehicleCard}>
       <Link
@@ -21,12 +25,29 @@ export default function VehicleCard({
         className={styles.vehicleImageLink}
       >
         <img
-          src={image}
+          src={vehicle.imageUrl || image}
           alt={`${vehicle.brand} ${vehicle.model}`}
         />
       </Link>
 
       <div className={styles.vehicleInfo}>
+        {vehicle.imageAuthorName && authorProfileUrl && (
+          <p className={styles.photoCredit}>
+            Foto por{' '}
+            <a href={authorProfileUrl} target="_blank" rel="noreferrer">
+              {vehicle.imageAuthorName}
+            </a>{' '}
+            em{' '}
+            <a
+              href="https://unsplash.com/?utm_source=drivo&utm_medium=referral"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Unsplash
+            </a>
+          </p>
+        )}
+
         <div className={styles.vehicleMake}>
           {vehicle.brand}
         </div>
@@ -84,4 +105,11 @@ export default function VehicleCard({
       </div>
     </article>
   );
+}
+
+function withUnsplashTracking(profileUrl: string) {
+  const url = new URL(profileUrl);
+  url.searchParams.set('utm_source', 'drivo');
+  url.searchParams.set('utm_medium', 'referral');
+  return url.toString();
 }
